@@ -9,7 +9,8 @@ PLIST="$HOME/Library/LaunchAgents/$LABEL.plist"
 LOG="$HOME/Library/Logs/logi-light.log"
 
 mkdir -p build
-swiftc -O HIDPP.swift app/main.swift -o build/logi-light
+clang -c -O2 usb/usb_control.c -o build/usb_control.o
+swiftc -O -import-objc-header usb/usb_control.h HIDPP.swift app/main.swift build/usb_control.o -o build/logi-light
 
 launchctl bootout "gui/$(id -u)/$LABEL" 2>/dev/null || true
 

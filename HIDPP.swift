@@ -18,6 +18,13 @@ final class HIDPPDevice {
         self.name = (IOHIDDeviceGetProperty(device, kIOHIDProductKey as CFString) as? String) ?? "?"
     }
 
+    /// USB interface number of this HID interface (from the parent IOUSBHostInterface).
+    var usbInterface: Int? {
+        let service = IOHIDDeviceGetService(device)
+        return IORegistryEntrySearchCFProperty(service, kIOServicePlane, "bInterfaceNumber" as CFString, kCFAllocatorDefault,
+                                               IOOptionBits(kIORegistryIterateRecursively | kIORegistryIterateParents)) as? Int
+    }
+
     /// Find the HID++ interface of a Logitech device that takes 20-byte long reports.
     static func find(productID: Int? = nil) -> HIDPPDevice? {
         let manager = IOHIDManagerCreate(kCFAllocatorDefault, IOOptionBits(kIOHIDOptionsTypeNone))

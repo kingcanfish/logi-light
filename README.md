@@ -15,6 +15,14 @@ macOS 上让罗技 LIGHTSYNC 鼠标的灯光跟随屏幕：**屏幕熄灭时自�
 
 所以不需要记录原来是什么灯效，以后换灯效也不受影响。
 
+### 锁屏时怎么办
+
+鼠标的 HID++ 接口在系统里被识别为键盘类设备。**锁屏时 macOS 会拒绝程序访问键盘类设备**（`SetReport failed: 0xe00002e2`），所以「锁屏后按 Esc 黑屏」这种情况下走 HID 发不出命令。
+
+这时程序会自动改走 USB 层：把同样的 HID++ 报文作为 USB 控制传输（HID `SET_REPORT`）直接发到鼠标，不经过 HID 层，因此不受锁屏限制。USB 路径只管发、不读回复，需要的设备型号、USB 接口号和 `0x8071` 的功能编号都是在解锁状态下通过 HID 自动探测并保存的（`defaults read local.logi-light usbTarget`）。
+
+日志里会标明每次用的是哪条路径：`ok (hid)` 或 `ok (usb, hid refused: ...)`。
+
 ## 安装
 
 需要 Xcode Command Line Tools（提供 `swiftc`）。
@@ -65,6 +73,7 @@ pmset displaysleepnow   # 让屏幕熄灭，灯应该随之关闭；动一下鼠
 |---|---|
 | `HIDPP.swift` | 精简的 HID++ 2.0 客户端（IOKit HID） |
 | `app/main.swift` | 主程序：后台监听 + `on` / `off` 命令 |
+| `usb/usb_control.c` | 锁屏时用的 USB 控制传输（IOKit USB） |
 | `install.sh` / `uninstall.sh` | 安装 / 卸载 |
 | `probe/main.swift` | 调试工具：列出设备支持的 HID++ 功能和灯效 |
 | `raw/main.swift` | 调试工具：发送任意 HID++ 命令，如 `raw 8071 0 ff ff 00` |
